@@ -482,7 +482,7 @@
       <div id="selectedPreview" class="selected-preview"></div>
       <input type="tel" id="phoneInput" class="guest-input" placeholder="Tu celular obligatorio (ej. 0991234567)" maxlength="15" />
       <div class="meta-row">
-        <input type="text" id="loPideInput" class="guest-input" placeholder="Lo Pide: (opcional, ej. Juan)" maxlength="35" />
+        <input type="text" id="loPideInput" class="guest-input" placeholder="Lo Pide: obligatorio (ej. Juan)" maxlength="35" required />
         <select id="motivoSelect" class="dedication-select" aria-label="Motivo o dedicatoria">
           <option value="">Motivo: Normal</option>
           <option value="¡Viva Quito! / Para bailar">🔥 ¡Viva Quito! / Bailar</option>
@@ -925,6 +925,13 @@
         return;
       }
 
+      const loPide = loPideInput.value.trim().replace(/\s+/g, " ");
+      if (loPide.length < 2) {
+        showToast("Ingresa quién pide la canción en el campo 'Lo Pide:'");
+        loPideInput.focus();
+        return;
+      }
+
       sendWaBtn.disabled = true;
       sendWaBtn.textContent = "Verificando disponibilidad...";
 
@@ -969,7 +976,7 @@
           for (const s of selectedSongs) {
             const k = getFirebaseSongKey(s);
             if (actuales[k]) {
-              showToast(`"${s.titulo}" acaba de ser pedida por otra mesa. Elige otra.`);
+              showToast(`"${s.titulo}" acaba de ser pedida por otro invitado. Elige otra.`);
               selectedSongs = selectedSongs.filter(item => item.id !== s.id);
               updateSelectionUI();
               renderSongs();
@@ -980,10 +987,9 @@
 
         // 4. Guardar copia local antes de escribir en Firebase
         const cancionesParaEnviar = [...selectedSongs];
-        const loPide = loPideInput.value.trim();
         const motivo = motivoSelect.value;
 
-        // 5. Registrar en Firebase con huella de dispositivo y teléfono
+        // 5. Registrar en Firebase con huella de dispositivo, teléfono y Lo Pide
         const updates = {};
         const ahora = Date.now();
         cancionesParaEnviar.forEach((s) => {
@@ -993,7 +999,7 @@
             artista: s.artista,
             genero: s.genero,
             telefono: phoneDigits,
-            lo_pide: loPide || "",
+            lo_pide: loPide,
             device_id: DEVICE_ID,
             timestamp: ahora
           };
@@ -1001,11 +1007,12 @@
         await update(ref(db), updates);
 
         localStorage.setItem("wr_guest_phone", phoneDigits);
+        localStorage.setItem("wr_guest_name", loPide);
 
         let msg = `🎧 *PEDIDO EN VIVO — ${eventoActivo.nombre_evento}*\n`;
         msg += `🆔 *Evento:* ${eventoId}\n`;
+        msg += `🙋 *Lo Pide:* ${loPide}\n`;
         msg += `📱 *Celular:* ${phoneDigits}\n`;
-        if (loPide) msg += `🙋 *Lo Pide:* ${loPide}\n`;
         if (motivo) msg += `✨ *Motivo:* ${motivo}\n`;
         msg += `\n🎵 *Canciones solicitadas:*\n`;
 
@@ -1045,6 +1052,9 @@
     async function init() {
       const savedPhone = localStorage.getItem("wr_guest_phone");
       if (savedPhone) phoneInput.value = savedPhone;
+
+      const savedName = localStorage.getItem("wr_guest_name");
+      if (savedName) loPideInput.value = savedName;
 
       try {
         await loadCsvCatalog();
