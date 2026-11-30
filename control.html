@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Control de Cabina — Eventos y Sonido W&R</title>
+  <style>
+    :root {
+      --bg: #0b1116;
+      --card: #131c24;
+      --input: #18232c;
+      --border: #243340;
+      --green: #25d366;
+      --gold: #eab308;
+      --red: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 18px;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    h1 { font-size: 20px; margin-bottom: 14px; }
+    h1 span { color: var(--gold); }
+    h2 { font-size: 16px; margin-bottom: 12px; color: var(--gold); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    input, select {
+      width: 100%;
+      background: var(--input);
+      border: 1px solid #334656;
+      color: var(--text);
+      padding: 10px 11px;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--green); }
+    .btn {
+      background: var(--green);
+      color: #052e16;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 8px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid var(--red);
+      color: #fca5a5;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge-id {
+      display: inline-block;
+      background: rgba(234, 179, 8, 0.14);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-family: monospace;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 12px; }
+    .status-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+      margin-right: 6px;
+    }
+    .toast {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%) translateY(-100px);
+      background: #1e293b; border: 1px solid var(--gold); color: #fef08a;
+      padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 700;
+      z-index: 60; transition: transform 0.25s ease;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <!-- Pantalla de PIN -->
+  <div id="loginCard" class="card" style="max-width: 380px; margin: 70px auto;">
+    <h1>Cabina DJ <span>W&amp;R</span></h1>
+    <p style="color: var(--muted); font-size: 13px; margin-bottom: 14px;">Ingresa tu PIN para gestionar los eventos en vivo</p>
+    <label>PIN de acceso</label>
+    <input type="password" id="pinInput" placeholder="••••" style="margin-bottom: 12px;" />
+    <button id="loginBtn" class="btn" style="width: 100%;">Entrar a Cabina</button>
+  </div>
+
+  <!-- Panel principal -->
+  <div id="panelArea" style="display: none;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+      <h1>Control de Eventos <span>W&amp;R</span></h1>
+      <span style="font-size: 12px; color: #86efac;"><span class="status-dot"></span>Conectado en tiempo real</span>
+    </div>
+
+    <div class="card">
+      <h2>1. Arrancar / Configurar Evento Activo</h2>
+      <div id="activeBadge" class="badge-id">Cargando evento activo...</div>
+      <p style="font-size: 12.5px; color: var(--muted); margin-bottom: 14px;">
+        Al cambiar la <strong>Fecha</strong> o la <strong>Hora de inicio</strong> y pulsar Guardar, se crea un nuevo ID de evento y todas las 1,222 canciones vuelven a quedar disponibles desde cero.
+      </p>
+
+      <div class="grid">
+        <div>
+          <label>Nombre del evento</label>
+          <input type="text" id="nombreEvento" value="Fiestas de Quito — W&R" />
+        </div>
+        <div>
+          <label>Fecha de inicio</label>
+          <input type="date" id="fechaInicio" />
+        </div>
+        <div>
+          <label>Hora de inicio (24h)</label>
+          <input type="time" id="horaInicio" value="20:00" />
+        </div>
+        <div>
+          <label>Duración pedidos (minutos)</label>
+          <input type="number" id="duracionMinutos" min="15" max="720" value="300" />
+        </div>
+        <div>
+          <label>Máx. canciones por teléfono</label>
+          <input type="number" id="maxPorTelefono" min="1" max="15" value="3" />
+        </div>
+        <div>
+          <label>Bloqueo global de repetidas</label>
+          <select id="evitarRepetidas">
+            <option value="true" selected>Sí (bloquear para todos)</option>
+            <option value="false">No (permitir repetir)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
+        <button id="saveEventBtn" class="btn">🚀 Arrancar / Actualizar Evento</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <h2 style="margin-bottom: 0;">2. Canciones Pedidas y Bloqueadas en este Evento (<span id="songsCount">0</span>)</h2>
+        <button id="clearAllSongsBtn" class="btn-danger">Desbloquear todas</button>
+      </div>
+      <p style="font-size: 1
