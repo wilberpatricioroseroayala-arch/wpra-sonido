@@ -365,13 +365,23 @@
 
     let currentEventData = null;
     let activeEventId = null;
-    let viewedEventId = null;
+    let viewedEventId = sessionStorage.getItem("wr_viewed_event_id") || null;
     let currentListForExport = [];
     let unsubscribePedidas = null;
 
     const fechaInput = document.getElementById("fechaInicio");
     const horaInput = document.getElementById("horaInicio");
     const historySelect = document.getElementById("eventHistorySelect");
+
+    function setViewedEvent(id) {
+      if (!id) return;
+      viewedEventId = id;
+      sessionStorage.setItem("wr_viewed_event_id", id);
+      if (historySelect.value !== id) {
+        historySelect.value = id;
+      }
+      escucharCancionesEvento(id);
+    }
 
     function showToast(msg) {
       const t = document.getElementById("toast");
@@ -426,7 +436,6 @@
         ids.unshift(activeEventId);
       }
 
-      const prevSelected = viewedEventId || activeEventId;
       historySelect.innerHTML = "";
 
       if (ids.length === 0) {
@@ -444,15 +453,16 @@
         historySelect.appendChild(opt);
       });
 
-      if (prevSelected && ids.includes(prevSelected)) {
-        historySelect.value = prevSelected;
-      }
+      const targetId = (viewedEventId && ids.includes(viewedEventId))
+        ? viewedEventId
+        : (activeEventId && ids.includes(activeEventId) ? activeEventId : ids[0]);
+
+      setViewedEvent(targetId);
     });
 
     historySelect.addEventListener("change", () => {
       if (historySelect.value) {
-        viewedEventId = historySelect.value;
-        escucharCancionesEvento(viewedEventId);
+        setViewedEvent(historySelect.value);
       }
     });
 
@@ -471,11 +481,8 @@
         return;
       }
 
-      const isNewActive = activeEventId !== data.evento_id;
+      const prevActiveId = activeEventId;
       activeEventId = data.evento_id;
-      if (!viewedEventId || isNewActive) {
-        viewedEventId = activeEventId;
-      }
 
       const isPaused = data.pedidos_pausados === true;
       document.getElementById("activeBadge").textContent = `ID Activo: ${data.evento_id} — ${data.nombre_evento}`;
@@ -500,7 +507,12 @@
       document.getElementById("evitarRepetidas").value = String(data.evitar_repetidas !== false);
 
       actualizarLimitesMinimos();
-      escucharCancionesEvento(viewedEventId);
+
+      if (!viewedEventId || (prevActiveId && prevActiveId !== activeEventId)) {
+        setViewedEvent(activeEventId);
+      } else {
+        escucharCancionesEvento(viewedEventId);
+      }
     });
 
     function escucharCancionesEvento(eventoId) {
@@ -695,7 +707,7 @@
         actualizado_en: Date.now()
       });
 
-      viewedEventId = eventoId;
+      setViewedEvent(eventoId);
       showToast(`¡Evento ${eventoId} activado! Catálogo listo para invitados.`);
     };
 
