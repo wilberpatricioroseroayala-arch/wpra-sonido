@@ -12,7 +12,6 @@
       --bg-input: #18232c;
       --border-subtle: #243340;
       --green-primary: #25d366;
-      --green-dark: #1da851;
       --gold-accent: #eab308;
       --gold-bg: rgba(234, 179, 8, 0.14);
       --text-main: #f8fafc;
@@ -26,15 +25,13 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    html {
-      scroll-behavior: smooth;
-    }
+    html { scroll-behavior: smooth; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: var(--bg-main);
       color: var(--text-main);
-      padding-bottom: 165px;
+      padding-bottom: 195px;
       line-height: 1.4;
     }
 
@@ -53,12 +50,14 @@
       align-items: center;
       justify-content: space-between;
       margin-bottom: 8px;
+      gap: 8px;
     }
 
     .brand-title {
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
     }
 
     .logo-badge {
@@ -73,30 +72,33 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      letter-spacing: -0.5px;
       flex-shrink: 0;
     }
 
     .brand-text h1 {
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 700;
       color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .brand-text p {
-      font-size: 12px;
-      color: var(--text-muted);
+      font-size: 11.5px;
+      color: var(--gold-accent);
     }
 
     .counter-pill {
       background: var(--gold-bg);
       border: 1px solid rgba(234, 179, 8, 0.45);
       color: var(--gold-accent);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       padding: 5px 10px;
       border-radius: 999px;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .search-box {
@@ -113,16 +115,9 @@
       color: var(--text-main);
       font-size: 15px;
       outline: none;
-      transition: border-color 0.2s;
     }
 
-    .search-box input:focus {
-      border-color: var(--green-primary);
-    }
-
-    .search-box input::placeholder {
-      color: var(--text-muted);
-    }
+    .search-box input:focus { border-color: var(--green-primary); }
 
     .clear-btn {
       position: absolute;
@@ -149,10 +144,7 @@
       padding-bottom: 6px;
       scrollbar-width: none;
     }
-
-    .genres-bar::-webkit-scrollbar {
-      display: none;
-    }
+    .genres-bar::-webkit-scrollbar { display: none; }
 
     .genre-chip {
       background-color: var(--bg-input);
@@ -164,7 +156,6 @@
       border-radius: 8px;
       white-space: nowrap;
       cursor: pointer;
-      transition: all 0.15s;
     }
 
     .genre-chip.active {
@@ -174,7 +165,6 @@
       font-weight: 700;
     }
 
-    /* Barra rápida alfabética A-Z */
     .alpha-bar {
       display: flex;
       gap: 4px;
@@ -183,10 +173,7 @@
       border-top: 1px solid rgba(36, 51, 64, 0.7);
       scrollbar-width: none;
     }
-
-    .alpha-bar::-webkit-scrollbar {
-      display: none;
-    }
+    .alpha-bar::-webkit-scrollbar { display: none; }
 
     .alpha-btn {
       min-width: 26px;
@@ -198,9 +185,6 @@
       font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       flex-shrink: 0;
     }
 
@@ -210,15 +194,7 @@
       border-color: var(--border-subtle);
     }
 
-    .alpha-btn.has-items:active {
-      background: var(--gold-accent);
-      color: #0b1116;
-    }
-
-    .alpha-btn:disabled {
-      opacity: 0.28;
-      cursor: default;
-    }
+    .alpha-btn:disabled { opacity: 0.28; cursor: default; }
 
     main {
       padding: 10px 14px;
@@ -226,27 +202,16 @@
       margin: 0 auto;
     }
 
-    .history-banner {
-      background: rgba(37, 211, 102, 0.1);
-      border: 1px solid rgba(37, 211, 102, 0.35);
-      color: #86efac;
-      font-size: 12px;
-      padding: 8px 11px;
-      border-radius: 9px;
-      margin-bottom: 10px;
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .history-banner button {
-      background: transparent;
-      border: none;
-      color: #86efac;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 13px;
+    .closed-box {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid #ef4444;
+      color: #fecaca;
+      padding: 20px 16px;
+      border-radius: 12px;
+      text-align: center;
+      margin-top: 24px;
+      font-size: 14.5px;
+      line-height: 1.5;
     }
 
     .results-info {
@@ -268,7 +233,6 @@
       padding: 4px 10px;
       border-radius: 6px;
       cursor: pointer;
-      white-space: nowrap;
     }
 
     .letter-divider {
@@ -280,7 +244,7 @@
       padding: 3px 9px;
       border-radius: 4px;
       margin-top: 6px;
-      scroll-margin-top: 165px;
+      scroll-margin-top: 175px;
     }
 
     .song-list {
@@ -298,7 +262,6 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      transition: border-color 0.2s, background-color 0.2s;
     }
 
     .song-card.selected {
@@ -306,10 +269,11 @@
       border-color: var(--gold-accent);
     }
 
-    .song-info {
-      min-width: 0;
-      flex: 1;
+    .song-card.already-played {
+      opacity: 0.45;
     }
+
+    .song-info { min-width: 0; flex: 1; }
 
     .song-title {
       font-size: 15px;
@@ -326,7 +290,6 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      margin-top: 1px;
     }
 
     .song-genre {
@@ -350,17 +313,18 @@
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
-      transition: transform 0.1s, background-color 0.15s;
-    }
-
-    .pick-btn:active {
-      transform: scale(0.96);
     }
 
     .song-card.selected .pick-btn {
       background-color: var(--gold-bg);
       border: 1px solid var(--gold-accent);
       color: var(--gold-accent);
+    }
+
+    .pick-btn:disabled {
+      background: #1e293b;
+      color: #64748b;
+      cursor: not-allowed;
     }
 
     .toast {
@@ -380,12 +344,10 @@
       transition: transform 0.25s ease;
       text-align: center;
       width: max-content;
-      max-width: 90vw;
+      max-width: 92vw;
     }
 
-    .toast.show {
-      transform: translateX(-50%) translateY(0);
-    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
 
     .bottom-bar {
       position: fixed;
@@ -404,7 +366,7 @@
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
 
     .selected-preview {
@@ -413,10 +375,7 @@
       overflow-x: auto;
       scrollbar-width: none;
     }
-
-    .selected-preview::-webkit-scrollbar {
-      display: none;
-    }
+    .selected-preview::-webkit-scrollbar { display: none; }
 
     .mini-tag {
       background: #1e293b;
@@ -431,16 +390,12 @@
       gap: 6px;
     }
 
-    .mini-tag span {
-      color: #f87171;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .mini-tag span { color: #f87171; font-weight: 700; cursor: pointer; }
 
     .meta-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      gap: 7px;
     }
 
     .guest-input, .dedication-select {
@@ -454,9 +409,7 @@
       outline: none;
     }
 
-    .guest-input:focus, .dedication-select:focus {
-      border-color: var(--green-primary);
-    }
+    .guest-input:focus, .dedication-select:focus { border-color: var(--green-primary); }
 
     .wa-btn {
       width: 100%;
@@ -472,7 +425,6 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: background 0.2s, opacity 0.2s;
     }
 
     .wa-btn:disabled {
@@ -491,21 +443,21 @@
 </head>
 <body>
 
-  <div id="toast" class="toast">Máximo 3 canciones por pedido</div>
+  <div id="toast" class="toast"></div>
 
   <header>
     <div class="brand-row">
       <div class="brand-title">
         <div class="logo-badge">W&amp;R</div>
         <div class="brand-text">
-          <h1>Eventos y Sonido W&amp;R</h1>
-          <p>Pide tu canción del catálogo en vivo</p>
+          <h1 id="eventTitle">Eventos y Sonido W&amp;R</h1>
+          <p id="eventStatus">Conectando con cabina...</p>
         </div>
       </div>
       <div id="counterPill" class="counter-pill">0 / 3 elegidas</div>
     </div>
 
-    <div class="search-box">
+    <div class="search-box" id="searchBox">
       <input type="text" id="searchInput" placeholder="Busca por canción o artista (sin tildes)..." autocomplete="off" />
       <button id="clearSearch" class="clear-btn" title="Limpiar búsqueda">✕</button>
     </div>
@@ -517,12 +469,7 @@
     <div id="alphaBar" class="alpha-bar"></div>
   </header>
 
-  <main>
-    <div id="historyBanner" class="history-banner">
-      <span id="historyText"></span>
-      <button id="closeHistory" title="Ocultar aviso">✕</button>
-    </div>
-
+  <main id="mainArea">
     <div class="results-info">
       <span id="resultsCount">Cargando catálogo...</span>
       <button id="sortToggle" class="sort-toggle" title="Cambiar orden alfabético">Orden: Título A–Z ⇅</button>
@@ -530,14 +477,15 @@
     <div id="songList" class="song-list"></div>
   </main>
 
-  <div class="bottom-bar">
+  <div class="bottom-bar" id="bottomBar">
     <div class="bottom-inner">
       <div id="selectedPreview" class="selected-preview"></div>
+      <input type="tel" id="phoneInput" class="guest-input" placeholder="Tu celular obligatorio (ej. 0991234567)" maxlength="15" />
       <div class="meta-row">
-        <input type="text" id="guestName" class="guest-input" placeholder="Mesa (opcional, ej. Mesa 5)" maxlength="40" />
-        <select id="dedicationSelect" class="dedication-select" aria-label="Motivo o dedicatoria">
+        <input type="text" id="mesaInput" class="guest-input" placeholder="Mesa (opcional, ej. Mesa 5)" maxlength="35" />
+        <select id="motivoSelect" class="dedication-select" aria-label="Motivo o dedicatoria">
           <option value="">Motivo: Normal</option>
-          <option value="Para prender la pista">🔥 Para bailar</option>
+          <option value="¡Viva Quito! / Para bailar">🔥 ¡Viva Quito! / Bailar</option>
           <option value="Cumpleaños">🎂 Cumpleaños</option>
           <option value="Aniversario / Parejas">🥂 Aniversario</option>
           <option value="Dedicatoria especial">🎤 Dedicatoria</option>
@@ -549,20 +497,34 @@
     </div>
   </div>
 
-  <script>
-    const WHATSAPP_NUMBER = "593993983329";
-    const MAX_SONGS = 3;
-    const COOLDOWN_SECONDS = 180; // 3 minutos de espera entre envíos para evitar saturación
-    const CSV_FILE = "musica.csv";
-    const STORAGE_KEY_COOLDOWN = "wr_last_sent_ts";
-    const STORAGE_KEY_HISTORY = "wr_last_songs";
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue, update, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
+    const WHATSAPP_NUMBER = "593993983329";
+    const CSV_FILE = "musica.csv";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB0QtVwsIjGp9iijKLij7JqDhzzknnrPSw",
+      authDomain: "wpra-sonido.firebaseapp.com",
+      databaseURL: "https://wpra-sonido-default-rtdb.firebaseio.com",
+      projectId: "wpra-sonido",
+      storageBucket: "wpra-sonido.firebasestorage.app",
+      messagingSenderId: "616721713358",
+      appId: "1:616721713358:web:494f0b186c4f5ba7d6289f"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    let eventoActivo = null;
+    let globalPedidasKeys = new Set();
     let allSongs = [];
     let selectedSongs = [];
     let activeGenre = "TODOS";
     let searchQuery = "";
     let sortBy = "titulo";
-    let cooldownInterval = null;
+    let unsubscribePedidas = null;
 
     const searchInput = document.getElementById("searchInput");
     const clearSearchBtn = document.getElementById("clearSearch");
@@ -573,23 +535,20 @@
     const sortToggle = document.getElementById("sortToggle");
     const counterPill = document.getElementById("counterPill");
     const selectedPreview = document.getElementById("selectedPreview");
-    const guestNameInput = document.getElementById("guestName");
-    const dedicationSelect = document.getElementById("dedicationSelect");
+    const phoneInput = document.getElementById("phoneInput");
+    const mesaInput = document.getElementById("mesaInput");
+    const motivoSelect = document.getElementById("motivoSelect");
     const sendWaBtn = document.getElementById("sendWaBtn");
     const toastEl = document.getElementById("toast");
-    const historyBanner = document.getElementById("historyBanner");
-    const historyText = document.getElementById("historyText");
-    const closeHistory = document.getElementById("closeHistory");
 
     let toastTimer = null;
     function showToast(msg) {
       toastEl.textContent = msg;
       toastEl.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3200);
     }
 
-    // Normalizar texto eliminando tildes, diéresis y signos para búsqueda tolerante
     function normalizeText(str) {
       return (str || "")
         .toLowerCase()
@@ -600,7 +559,56 @@
         .trim();
     }
 
-    // Obtener la letra índice (# o A-Z) según el criterio de ordenamiento
+    function normalizePhone(tel) {
+      let digits = (tel || "").replace(/\D/g, "");
+      if (digits.startsWith("593") && digits.length === 12) {
+        digits = "0" + digits.slice(3);
+      }
+      return digits;
+    }
+
+    function getFirebaseSongKey(song) {
+      return `${normalizeText(song.titulo)}__${normalizeText(song.artista)}`.replace(/\s+/g, "_");
+    }
+
+    function checkEventSchedule(ev) {
+      if (!ev || !ev.fecha || !ev.hora) {
+        return {
+          open: false,
+          statusText: "Sin evento activo",
+          closedMsg: "El DJ aún no ha habilitado la recepción de pedidos para este evento."
+        };
+      }
+      const [year, month, day] = ev.fecha.split("-").map(Number);
+      const [hour, minute] = ev.hora.split(":").map(Number);
+      const start = new Date(year, month - 1, day, hour, minute, 0);
+      const end = new Date(start.getTime() + (Number(ev.duracion_minutos) || 300) * 60000);
+      const now = new Date();
+
+      const fmtTime = (d) => d.toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit", hour12: false });
+      const fmtDate = (d) => d.toLocaleDateString("es-EC", { day: "2-digit", month: "2-digit", year: "numeric" });
+
+      if (now < start) {
+        return {
+          open: false,
+          statusText: `Inicia ${fmtDate(start)} a las ${fmtTime(start)}`,
+          closedMsg: `La recepción de pedidos para <strong>${escapeHtml(ev.nombre_evento)}</strong> se habilitará el <strong>${fmtDate(start)} a las ${fmtTime(start)}</strong>.`
+        };
+      }
+      if (now > end) {
+        return {
+          open: false,
+          statusText: `Pedidos cerrados (${fmtTime(end)})`,
+          closedMsg: `El horario de recepción de pedidos finalizó a las <strong>${fmtTime(end)}</strong>. ¡Gracias por celebrar con <strong>Eventos y Sonido W&R</strong>!`
+        };
+      }
+      return {
+        open: true,
+        statusText: `Abierto hasta las ${fmtTime(end)}`,
+        closedMsg: ""
+      };
+    }
+
     function getIndexLetter(song) {
       const target = sortBy === "artista" ? song.artista : song.titulo;
       const clean = normalizeText(target).toUpperCase();
@@ -612,13 +620,11 @@
     function parseCSV(text) {
       const lines = text.split(/\r?\n/).filter(line => line.trim() !== "");
       if (lines.length < 2) return [];
-
       const songs = [];
       for (let i = 1; i < lines.length; i++) {
         const row = [];
         let current = "";
         let inQuotes = false;
-
         for (let c = 0; c < lines[i].length; c++) {
           const char = lines[i][c];
           if (char === '"') {
@@ -631,7 +637,6 @@
           }
         }
         row.push(current.trim());
-
         if (row.length >= 3 && row[0]) {
           const titulo = row[0];
           const artista = row[1] || "Artista Varios";
@@ -660,23 +665,16 @@
       });
     }
 
-    async function loadCatalog() {
-      try {
-        const response = await fetch(CSV_FILE + "?v=" + Date.now());
-        if (!response.ok) throw new Error("No se pudo cargar musica.csv");
-        const csvText = await response.text();
-        allSongs = parseCSV(csvText);
-        buildGenreChips();
-        renderHistoryBanner();
-        startCooldownTimer();
-        renderSongs();
-      } catch (err) {
-        resultsCount.textContent = "Error al cargar el catálogo.";
-        songList.innerHTML = `<div class="empty-state">No se encontró el archivo <b>musica.csv</b> en el servidor.</div>`;
-      }
+    async function loadCsvCatalog() {
+      const response = await fetch(CSV_FILE + "?v=" + Date.now());
+      if (!response.ok) throw new Error("No se pudo cargar musica.csv");
+      const csvText = await response.text();
+      allSongs = parseCSV(csvText);
+      buildGenreChips();
     }
 
     function buildGenreChips() {
+      genresBar.innerHTML = `<button class="genre-chip active" data-genre="TODOS">Todos</button>`;
       const genres = [...new Set(allSongs.map(s => s.genero))].sort((a, b) =>
         a.localeCompare(b, "es", { sensitivity: "base" })
       );
@@ -712,10 +710,7 @@
         if (availableLetters.has(letter)) {
           btn.classList.add("has-items");
           btn.addEventListener("click", () => {
-            const target = document.getElementById(`letter-${letter}`);
-            if (target) {
-              target.scrollIntoView({ behavior: "smooth", block: "start" });
-            }
+            document.getElementById(`letter-${letter}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
           });
         } else {
           btn.disabled = true;
@@ -724,17 +719,14 @@
       });
     }
 
-    function isSelected(songId) {
-      return selectedSongs.some(s => s.id === songId);
-    }
-
     function toggleSong(song) {
+      const maxSongs = Number(eventoActivo?.max_por_telefono) || 3;
       const idx = selectedSongs.findIndex(s => s.id === song.id);
       if (idx > -1) {
         selectedSongs.splice(idx, 1);
       } else {
-        if (selectedSongs.length >= MAX_SONGS) {
-          showToast(`Máximo ${MAX_SONGS} canciones por pedido`);
+        if (selectedSongs.length >= maxSongs) {
+          showToast(`Máximo ${maxSongs} canciones permitidas por número telefónico`);
           return;
         }
         selectedSongs.push(song);
@@ -743,28 +735,9 @@
       renderSongs();
     }
 
-    function getRemainingCooldown() {
-      const lastSent = parseInt(localStorage.getItem(STORAGE_KEY_COOLDOWN) || "0", 10);
-      if (!lastSent) return 0;
-      const elapsed = Math.floor((Date.now() - lastSent) / 1000);
-      return Math.max(0, COOLDOWN_SECONDS - elapsed);
-    }
-
-    function startCooldownTimer() {
-      if (cooldownInterval) clearInterval(cooldownInterval);
-      updateSelectionUI();
-      cooldownInterval = setInterval(() => {
-        if (getRemainingCooldown() <= 0) {
-          clearInterval(cooldownInterval);
-          cooldownInterval = null;
-        }
-        updateSelectionUI();
-      }, 1000);
-    }
-
     function updateSelectionUI() {
-      const count = selectedSongs.length;
-      counterPill.textContent = `${count} / ${MAX_SONGS} elegidas`;
+      const maxSongs = Number(eventoActivo?.max_por_telefono) || 3;
+      counterPill.textContent = `${selectedSongs.length} / ${maxSongs} elegidas`;
 
       selectedPreview.innerHTML = "";
       selectedSongs.forEach(song => {
@@ -775,42 +748,21 @@
         selectedPreview.appendChild(tag);
       });
 
-      const remaining = getRemainingCooldown();
-      if (remaining > 0) {
-        const mins = Math.floor(remaining / 60);
-        const secs = String(remaining % 60).padStart(2, "0");
-        sendWaBtn.disabled = true;
-        sendWaBtn.textContent = `⏳ Espera ${mins}:${secs} para el siguiente pedido`;
-        return;
-      }
-
-      if (count === 0) {
+      if (selectedSongs.length === 0) {
         sendWaBtn.disabled = true;
         sendWaBtn.textContent = "Selecciona al menos 1 canción";
       } else {
         sendWaBtn.disabled = false;
-        const label = count === 1 ? "1 canción" : `${count} canciones`;
+        const label = selectedSongs.length === 1 ? "1 canción" : `${selectedSongs.length} canciones`;
         sendWaBtn.textContent = `📲 Enviar pedido por WhatsApp (${label})`;
       }
     }
 
-    function renderHistoryBanner() {
-      const lastHistory = localStorage.getItem(STORAGE_KEY_HISTORY);
-      if (lastHistory) {
-        historyText.textContent = `✓ Último pedido enviado: ${lastHistory}`;
-        historyBanner.style.display = "flex";
-      } else {
-        historyBanner.style.display = "none";
-      }
-    }
-
-    closeHistory.addEventListener("click", () => {
-      historyBanner.style.display = "none";
-    });
-
     function renderSongs() {
+      if (!allSongs.length) return;
       const qNorm = normalizeText(searchQuery);
       const tokens = qNorm ? qNorm.split(" ") : [];
+      const evitarRep = eventoActivo?.evitar_repetidas !== false;
 
       const filtered = allSongs.filter(song => {
         const matchGenre = activeGenre === "TODOS" || song.genero === activeGenre;
@@ -845,9 +797,12 @@
           fragment.appendChild(divider);
         }
 
-        const chosen = isSelected(song.id);
+        const key = getFirebaseSongKey(song);
+        const yaPedidaGlobal = evitarRep && globalPedidasKeys.has(key);
+        const elegida = selectedSongs.some(s => s.id === song.id);
+
         const card = document.createElement("div");
-        card.className = "song-card" + (chosen ? " selected" : "");
+        card.className = "song-card" + (elegida ? " selected" : "") + (yaPedidaGlobal ? " already-played" : "");
 
         card.innerHTML = `
           <div class="song-info">
@@ -855,10 +810,14 @@
             <div class="song-artist">${escapeHtml(song.artista)}</div>
             <span class="song-genre">${escapeHtml(song.genero)}</span>
           </div>
-          <button class="pick-btn">${chosen ? "✓ Elegida" : "+ Pedir"}</button>
+          <button class="pick-btn" ${yaPedidaGlobal ? "disabled" : ""}>
+            ${yaPedidaGlobal ? "✓ Ya pedida" : (elegida ? "✓ Elegida" : "+ Pedir")}
+          </button>
         `;
 
-        card.querySelector(".pick-btn").addEventListener("click", () => toggleSong(song));
+        if (!yaPedidaGlobal) {
+          card.querySelector(".pick-btn").addEventListener("click", () => toggleSong(song));
+        }
         fragment.appendChild(card);
       });
 
@@ -868,7 +827,7 @@
     }
 
     function escapeHtml(str) {
-      return str
+      return (str || "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
@@ -900,41 +859,154 @@
       searchInput.focus();
     });
 
-    sendWaBtn.addEventListener("click", () => {
-      if (selectedSongs.length === 0 || getRemainingCooldown() > 0) return;
-
-      const mesa = guestNameInput.value.trim();
-      const motivo = dedicationSelect.value;
-
-      let msg = `🎧 *PEDIDO EN VIVO — Eventos y Sonido W&R*\n`;
-      if (mesa) {
-        msg += `🪑 *Mesa:* ${mesa}\n`;
+    sendWaBtn.addEventListener("click", async () => {
+      const schedule = checkEventSchedule(eventoActivo);
+      if (!schedule.open) {
+        showToast("El horario de recepción de pedidos está cerrado.");
+        return;
       }
-      if (motivo) {
-        msg += `✨ *Motivo:* ${motivo}\n`;
+
+      if (selectedSongs.length === 0) return;
+
+      const phoneDigits = normalizePhone(phoneInput.value);
+      if (phoneDigits.length < 9) {
+        showToast("Ingresa tu número de celular (10 dígitos)");
+        phoneInput.focus();
+        return;
       }
-      msg += `\n🎵 *Canciones solicitadas:*\n`;
 
-      selectedSongs.forEach((s, idx) => {
-        msg += `${idx + 1}. *${s.titulo}* — ${s.artista} _(${s.genero})_\n`;
-      });
+      sendWaBtn.disabled = true;
+      sendWaBtn.textContent = "Verificando disponibilidad...";
 
-      const summaryTitles = selectedSongs.map(s => s.titulo).join(", ");
-      localStorage.setItem(STORAGE_KEY_HISTORY, summaryTitles);
-      localStorage.setItem(STORAGE_KEY_COOLDOWN, String(Date.now()));
+      try {
+        const eventoId = eventoActivo.evento_id;
+        const maxPorTel = Number(eventoActivo.max_por_telefono) || 3;
+        const evitarRep = eventoActivo.evitar_repetidas !== false;
 
-      // Limpiar selección automáticamente para evitar envíos duplicados
-      selectedSongs = [];
-      dedicationSelect.value = "";
-      renderHistoryBanner();
-      startCooldownTimer();
-      renderSongs();
+        const snap = await get(ref(db, `eventos/${eventoId}/pedidas`));
+        const actuales = snap.val() || {};
+        const listaActual = Object.values(actuales);
 
-      const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
-      window.open(waUrl, "_blank");
+        const usadasPorTelefono = listaActual.filter(p => p.telefono === phoneDigits).length;
+        const disponibles = maxPorTel - usadasPorTelefono;
+
+        if (disponibles <= 0) {
+          showToast(`El número ${phoneDigits} ya alcanzó su límite de ${maxPorTel} canciones en este evento.`);
+          updateSelectionUI();
+          return;
+        }
+        if (selectedSongs.length > disponibles) {
+          showToast(`Solo te quedan ${disponibles} canción(es) disponibles para el número ${phoneDigits}.`);
+          updateSelectionUI();
+          return;
+        }
+
+        if (evitarRep) {
+          for (const s of selectedSongs) {
+            const k = getFirebaseSongKey(s);
+            if (actuales[k]) {
+              showToast(`"${s.titulo}" acaba de ser pedida por otra mesa. Elige otra.`);
+              selectedSongs = selectedSongs.filter(item => item.id !== s.id);
+              updateSelectionUI();
+              renderSongs();
+              return;
+            }
+          }
+        }
+
+        const updates = {};
+        const ahora = Date.now();
+        selectedSongs.forEach((s) => {
+          const k = getFirebaseSongKey(s);
+          updates[`eventos/${eventoId}/pedidas/${k}`] = {
+            titulo: s.titulo,
+            artista: s.artista,
+            genero: s.genero,
+            telefono: phoneDigits,
+            timestamp: ahora
+          };
+        });
+        await update(ref(db), updates);
+
+        localStorage.setItem("wr_guest_phone", phoneDigits);
+
+        const mesa = mesaInput.value.trim();
+        const motivo = motivoSelect.value;
+
+        let msg = `🎧 *PEDIDO EN VIVO — ${eventoActivo.nombre_evento}*\n`;
+        msg += `🆔 *Evento:* ${eventoId}\n`;
+        msg += `📱 *Celular:* ${phoneDigits}\n`;
+        if (mesa) msg += `🪑 *Mesa:* ${mesa}\n`;
+        if (motivo) msg += `✨ *Motivo:* ${motivo}\n`;
+        msg += `\n🎵 *Canciones solicitadas:*\n`;
+
+        selectedSongs.forEach((s, idx) => {
+          msg += `${idx + 1}. *${s.titulo}* — ${s.artista} _(${s.genero})_\n`;
+        });
+
+        selectedSongs = [];
+        motivoSelect.value = "";
+        updateSelectionUI();
+        renderSongs();
+
+        const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+        window.open(waUrl, "_blank");
+      } catch (err) {
+        console.error(err);
+        showToast("Error de conexión. Intenta nuevamente.");
+        updateSelectionUI();
+      }
     });
 
-    loadCatalog();
+    async function init() {
+      const savedPhone = localStorage.getItem("wr_guest_phone");
+      if (savedPhone) phoneInput.value = savedPhone;
+
+      try {
+        await loadCsvCatalog();
+      } catch (err) {
+        resultsCount.textContent = "Error al cargar el catálogo.";
+        songList.innerHTML = `<div class="empty-state">No se encontró <b>musica.csv</b>.</div>`;
+        return;
+      }
+
+      onValue(ref(db, "evento_activo"), (snapshot) => {
+        eventoActivo = snapshot.val();
+        const schedule = checkEventSchedule(eventoActivo);
+
+        document.getElementById("eventTitle").textContent = eventoActivo?.nombre_evento || "Eventos y Sonido W&R";
+        document.getElementById("eventStatus").textContent = schedule.statusText;
+
+        if (!schedule.open) {
+          document.getElementById("bottomBar").style.display = "none";
+          document.getElementById("alphaBar").style.display = "none";
+          document.getElementById("genresBar").style.display = "none";
+          document.getElementById("searchBox").style.display = "none";
+          counterPill.textContent = "Cerrado";
+          document.getElementById("mainArea").innerHTML = `<div class="closed-box">${schedule.closedMsg}</div>`;
+          return;
+        }
+
+        if (unsubscribePedidas) unsubscribePedidas();
+        unsubscribePedidas = onValue(ref(db, `eventos/${eventoActivo.evento_id}/pedidas`), (pedSnap) => {
+          const val = pedSnap.val() || {};
+          globalPedidasKeys = new Set(Object.keys(val));
+
+          const prevLen = selectedSongs.length;
+          if (eventoActivo.evitar_repetidas !== false) {
+            selectedSongs = selectedSongs.filter(s => !globalPedidasKeys.has(getFirebaseSongKey(s)));
+            if (selectedSongs.length < prevLen) {
+              showToast("Una canción de tu lista acaba de ser pedida por otro invitado.");
+            }
+          }
+
+          updateSelectionUI();
+          renderSongs();
+        });
+      });
+    }
+
+    init();
   </script>
 </body>
 </html>
