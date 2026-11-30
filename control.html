@@ -22,7 +22,7 @@
       background: var(--bg);
       color: var(--text);
       padding: 18px;
-      max-width: 1020px;
+      max-width: 1080px;
       margin: 0 auto;
     }
     h1 { font-size: 20px; margin-bottom: 14px; }
@@ -205,6 +205,10 @@
       color: #86efac;
       font-weight: 600;
     }
+    .guest-tag {
+      color: #fef08a;
+      font-weight: 600;
+    }
     .dev-tag {
       font-family: monospace;
       font-size: 11.5px;
@@ -328,13 +332,14 @@
               <th>Canción</th>
               <th>Artista</th>
               <th>Género</th>
+              <th>Lo Pide</th>
               <th>Celular</th>
               <th>Equipo</th>
               <th>Excepción</th>
             </tr>
           </thead>
           <tbody id="pedidasTableBody">
-            <tr><td colspan="8" style="color: var(--muted);">Esperando pedidos...</td></tr>
+            <tr><td colspan="9" style="color: var(--muted);">Esperando pedidos...</td></tr>
           </tbody>
         </table>
       </div>
@@ -375,6 +380,14 @@
       setTimeout(() => t.classList.remove("show"), 3600);
     }
 
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function getLocalDateStr(d = new Date()) {
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, "0");
@@ -406,7 +419,6 @@
     setInterval(actualizarLimitesMinimos, 30000);
     actualizarLimitesMinimos();
 
-    // Escuchar todos los eventos históricos registrados en Firebase para el selector de bitácora
     onValue(ref(db, "eventos"), (snapshot) => {
       const allEventos = snapshot.val() || {};
       const ids = Object.keys(allEventos).sort().reverse();
@@ -512,7 +524,7 @@
         const tbody = document.getElementById("pedidasTableBody");
 
         if (lista.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="8" style="color: var(--muted);">Ninguna canción registrada en el evento ${eventoId}.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="9" style="color: var(--muted);">Ninguna canción registrada en el evento ${escapeHtml(eventoId)}.</td></tr>`;
           return;
         }
 
@@ -539,11 +551,12 @@
               ${isPlayed && horaTocada ? `<span class="played-time">${horaTocada}</span>` : ""}
             </td>
             <td>${horaPedido}</td>
-            <td class="song-cell"><strong>${item.titulo}</strong></td>
-            <td>${item.artista}</td>
-            <td>${item.genero}</td>
-            <td>${item.telefono || "-"}</td>
-            <td><span class="dev-tag">${shortDev}</span></td>
+            <td class="song-cell"><strong>${escapeHtml(item.titulo)}</strong></td>
+            <td>${escapeHtml(item.artista)}</td>
+            <td>${escapeHtml(item.genero)}</td>
+            <td><span class="guest-tag">${escapeHtml(item.lo_pide || "-")}</span></td>
+            <td>${escapeHtml(item.telefono || "-")}</td>
+            <td><span class="dev-tag">${escapeHtml(shortDev)}</span></td>
             <td><button class="btn-danger">Liberar</button></td>
           `;
 
@@ -588,6 +601,7 @@
         "Titulo",
         "Artista",
         "Genero",
+        "Lo_Pide",
         "Celular",
         "Equipo_ID",
         "Estado",
@@ -609,6 +623,7 @@
           cleanCsvField(item.titulo),
           cleanCsvField(item.artista),
           cleanCsvField(item.genero),
+          cleanCsvField(item.lo_pide || ""),
           cleanCsvField(item.telefono || ""),
           cleanCsvField(item.device_id ? item.device_id.slice(-5).toUpperCase() : ""),
           cleanCsvField(estado),
