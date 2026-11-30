@@ -519,6 +519,7 @@
 
     let eventoActivo = null;
     let globalPedidasKeys = new Set();
+    let globalPedidasList = [];
     let allSongs = [];
     let selectedSongs = [];
     let activeGenre = "TODOS";
@@ -541,12 +542,23 @@
     const sendWaBtn = document.getElementById("sendWaBtn");
     const toastEl = document.getElementById("toast");
 
+    // Huella persistente del dispositivo físico
+    function getDeviceId() {
+      let id = localStorage.getItem("wr_device_id");
+      if (!id) {
+        id = "dev_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem("wr_device_id", id);
+      }
+      return id;
+    }
+    const DEVICE_ID = getDeviceId();
+
     let toastTimer = null;
     function showToast(msg) {
       toastEl.textContent = msg;
       toastEl.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3200);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3500);
     }
 
     function normalizeText(str) {
@@ -567,6 +579,14 @@
       return digits;
     }
 
+    function isValidEcuadorCell(digits) {
+      // Celular en Ecuador: 10 dígitos empezando con 09 y sin secuencias repetidas obvias
+      if (!/^09\d{8}$/.test(digits)) return false;
+      if (/^09(\d)\1{7}$/.test(digits)) return false; // ej. 0999999999 o 0911111111
+      if (digits === "0912345678" || digits === "0987654321") return false;
+      return true;
+    }
+
     function getFirebaseSongKey(song) {
       return `${normalizeText(song.titulo)}__${normalizeText(song.artista)}`.replace(/\s+/g, "_");
     }
@@ -579,6 +599,22 @@
           closedMsg: "El DJ aún no ha habilitado la recepción de pedidos para este evento."
         };
       }
+      if (ev.pedidos_pausados === true) {
+        return {
+          open: false,
+          statusText: "Pedidos en pausa",
+          closedMsg: "La recepción de pedidos está pausada temporalmente por cabina. Intenta de nuevo en unos minutos."
+        };
+      }
+      const maxTotal = Number(ev.max_total_evento) || 0;
+      if (maxTotal > 0 && globalPedidasList.length >= maxTotal) {
+        return {
+          open: false,
+          statusText: "Cupo completo",
+          closedMsg: `Se alcanzó el cupo máximo de <strong>${maxTotal} canciones</strong> programadas para este evento. ¡A disfrutar de la fiesta con <strong>Eventos y Sonido W&R</strong>!`
+        };
+      }
+
       const [year, month, day] = ev.fecha.split("-").map(Number);
       const [hour, minute] = ev.hora.split(":").map(Number);
       const start = new Date(year, month - 1, day, hour, minute, 0);
@@ -719,14 +755,25 @@
       });
     }
 
+    function getUsedByThisDevice() {
+      return globalPedidasList.filter(p => p.device_id === DEVICE_ID).length;
+    }
+
     function toggleSong(song) {
       const maxSongs = Number(eventoActivo?.max_por_telefono) || 3;
+      const usadasDispositivo = getUsedByThisDevice();
+      const disponiblesDispositivo = Math.max(0, maxSongs - usadasDispositivo);
+
       const idx = selectedSongs.findIndex(s => s.id === song.id);
       if (idx > -1) {
         selectedSongs.splice(idx, 1);
       } else {
-        if (selectedSongs.length >= maxSongs) {
-          showToast(`Máximo ${maxSongs} canciones permitidas por número telefónico`);
+        if (disponiblesDispositivo <= 0) {
+          showToast(`Este celular ya usó sus ${maxSongs} canciones permitidas en el evento.`);
+          return;
+        }
+        if (selectedSongs.length >= disponiblesDispositivo) {
+          showToast(`Solo te quedan ${disponiblesDispositivo} canción(es) disponibles desde este celular.`);
           return;
         }
         selectedSongs.push(song);
@@ -737,7 +784,9 @@
 
     function updateSelectionUI() {
       const maxSongs = Number(eventoActivo?.max_por_telefono) || 3;
-      counterPill.textContent = `${selectedSongs.length} / ${maxSongs} elegidas`;
+      const usadasDispositivo = getUsedByThisDevice();
+      const totalUsado = usadasDispositivo + selectedSongs.length;
+      counterPill.textContent = `${totalUsado} / ${maxSongs} cupo`;
 
       selectedPreview.innerHTML = "";
       selectedSongs.forEach(song => {
@@ -748,7 +797,10 @@
         selectedPreview.appendChild(tag);
       });
 
-      if (selectedSongs.length === 0) {
+      if (usadasDispositivo >= maxSongs) {
+        sendWaBtn.disabled = true;
+        sendWaBtn.textContent = `Cupo completo (${maxSongs}/${maxSongs} usadas)`;
+      } else if (selectedSongs.length === 0) {
         sendWaBtn.disabled = true;
         sendWaBtn.textContent = "Selecciona al menos 1 canción";
       } else {
@@ -862,15 +914,15 @@
     sendWaBtn.addEventListener("click", async () => {
       const schedule = checkEventSchedule(eventoActivo);
       if (!schedule.open) {
-        showToast("El horario de recepción de pedidos está cerrado.");
+        showToast("La recepción de pedidos no está disponible en este momento.");
         return;
       }
 
       if (selectedSongs.length === 0) return;
 
       const phoneDigits = normalizePhone(phoneInput.value);
-      if (phoneDigits.length < 9) {
-        showToast("Ingresa tu número de celular (10 dígitos)");
+      if (!isValidEcuadorCell(phoneDigits)) {
+        showToast("Ingresa un número celular válido de Ecuador (10 dígitos empezando con 09)");
         phoneInput.focus();
         return;
       }
@@ -880,27 +932,41 @@
 
       try {
         const eventoId = eventoActivo.evento_id;
-        const maxPorTel = Number(eventoActivo.max_por_telefono) || 3;
+        const maxPorCupo = Number(eventoActivo.max_por_telefono) || 3;
+        const maxTotalEvento = Number(eventoActivo.max_total_evento) || 0;
         const evitarRep = eventoActivo.evitar_repetidas !== false;
 
         const snap = await get(ref(db, `eventos/${eventoId}/pedidas`));
         const actuales = snap.val() || {};
         const listaActual = Object.values(actuales);
 
+        // 1. Validar tope total del evento
+        if (maxTotalEvento > 0 && (listaActual.length + selectedSongs.length) > maxTotalEvento) {
+          showToast(`Solo quedan ${Math.max(0, maxTotalEvento - listaActual.length)} cupo(s) disponibles en el evento.`);
+          updateSelectionUI();
+          return;
+        }
+
+        // 2. Doble candado: contar lo pedido por ESTE DISPOSITIVO o por ESTE TELÉFONO
+        const usadasPorDispositivo = listaActual.filter(p => p.device_id === DEVICE_ID).length;
         const usadasPorTelefono = listaActual.filter(p => p.telefono === phoneDigits).length;
-        const disponibles = maxPorTel - usadasPorTelefono;
+        const usadasEfectivas = Math.max(usadasPorDispositivo, usadasPorTelefono);
+        const disponibles = maxPorCupo - usadasEfectivas;
 
         if (disponibles <= 0) {
-          showToast(`El número ${phoneDigits} ya alcanzó su límite de ${maxPorTel} canciones en este evento.`);
+          showToast(`Este celular o número ya alcanzó su límite de ${maxPorCupo} canciones en este evento.`);
+          selectedSongs = [];
           updateSelectionUI();
+          renderSongs();
           return;
         }
         if (selectedSongs.length > disponibles) {
-          showToast(`Solo te quedan ${disponibles} canción(es) disponibles para el número ${phoneDigits}.`);
+          showToast(`Solo te quedan ${disponibles} canción(es) disponibles para este celular.`);
           updateSelectionUI();
           return;
         }
 
+        // 3. Validar que ninguna canción haya sido ganada por otro invitado segundos antes
         if (evitarRep) {
           for (const s of selectedSongs) {
             const k = getFirebaseSongKey(s);
@@ -914,6 +980,7 @@
           }
         }
 
+        // 4. Registrar en Firebase con huella de dispositivo y teléfono
         const updates = {};
         const ahora = Date.now();
         selectedSongs.forEach((s) => {
@@ -923,6 +990,7 @@
             artista: s.artista,
             genero: s.genero,
             telefono: phoneDigits,
+            device_id: DEVICE_ID,
             timestamp: ahora
           };
         });
@@ -958,6 +1026,21 @@
       }
     });
 
+    function aplicarEstadoPantalla() {
+      const schedule = checkEventSchedule(eventoActivo);
+      document.getElementById("eventTitle").textContent = eventoActivo?.nombre_evento || "Eventos y Sonido W&R";
+      document.getElementById("eventStatus").textContent = schedule.statusText;
+
+      if (!schedule.open) {
+        document.getElementById("bottomBar").style.display = "none";
+        document.getElementById("alphaBar").style.display = "none";
+        document.getElementById("genresBar").style.display = "none";
+        document.getElementById("searchBox").style.display = "none";
+        counterPill.textContent = "Cerrado";
+        document.getElementById("mainArea").innerHTML = `<div class="closed-box">${schedule.closedMsg}</div>`;
+      }
+    }
+
     async function init() {
       const savedPhone = localStorage.getItem("wr_guest_phone");
       if (savedPhone) phoneInput.value = savedPhone;
@@ -974,16 +1057,8 @@
         eventoActivo = snapshot.val();
         const schedule = checkEventSchedule(eventoActivo);
 
-        document.getElementById("eventTitle").textContent = eventoActivo?.nombre_evento || "Eventos y Sonido W&R";
-        document.getElementById("eventStatus").textContent = schedule.statusText;
-
         if (!schedule.open) {
-          document.getElementById("bottomBar").style.display = "none";
-          document.getElementById("alphaBar").style.display = "none";
-          document.getElementById("genresBar").style.display = "none";
-          document.getElementById("searchBox").style.display = "none";
-          counterPill.textContent = "Cerrado";
-          document.getElementById("mainArea").innerHTML = `<div class="closed-box">${schedule.closedMsg}</div>`;
+          aplicarEstadoPantalla();
           return;
         }
 
@@ -991,6 +1066,16 @@
         unsubscribePedidas = onValue(ref(db, `eventos/${eventoActivo.evento_id}/pedidas`), (pedSnap) => {
           const val = pedSnap.val() || {};
           globalPedidasKeys = new Set(Object.keys(val));
+          globalPedidasList = Object.values(val);
+
+          const postSchedule = checkEventSchedule(eventoActivo);
+          if (!postSchedule.open) {
+            aplicarEstadoPantalla();
+            return;
+          }
+
+          document.getElementById("eventTitle").textContent = eventoActivo.nombre_evento || "Eventos y Sonido W&R";
+          document.getElementById("eventStatus").textContent = postSchedule.statusText;
 
           const prevLen = selectedSongs.length;
           if (eventoActivo.evitar_repetidas !== false) {
