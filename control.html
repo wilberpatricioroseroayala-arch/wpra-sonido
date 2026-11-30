@@ -22,7 +22,7 @@
       background: var(--bg);
       color: var(--text);
       padding: 18px;
-      max-width: 920px;
+      max-width: 960px;
       margin: 0 auto;
     }
     h1 { font-size: 20px; margin-bottom: 14px; }
@@ -37,7 +37,7 @@
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
       gap: 12px;
     }
     label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
@@ -62,6 +62,21 @@
       cursor: pointer;
       font-size: 14px;
     }
+    .btn-pause {
+      background: rgba(234, 179, 8, 0.16);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 11px 16px;
+      border-radius: 8px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn-pause.paused {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--red);
+      color: #fca5a5;
+    }
     .btn-danger {
       background: rgba(239, 68, 68, 0.16);
       border: 1px solid var(--red);
@@ -83,9 +98,29 @@
       font-size: 13px;
       margin-bottom: 12px;
     }
+    .badge-paused {
+      display: inline-block;
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid var(--red);
+      color: #fca5a5;
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-left: 8px;
+      margin-bottom: 12px;
+    }
     table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
     th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); font-size: 12px; }
+    .dev-tag {
+      font-family: monospace;
+      font-size: 11.5px;
+      background: #1e293b;
+      color: #cbd5e1;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
     .status-dot {
       display: inline-block;
       width: 9px;
@@ -107,14 +142,17 @@
   <div id="toast" class="toast"></div>
 
   <div id="panelArea">
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
       <h1>Control de Eventos <span>W&amp;R</span></h1>
       <span style="font-size: 12px; color: #86efac;"><span class="status-dot"></span>Conectado en tiempo real</span>
     </div>
 
     <div class="card">
       <h2>1. Arrancar / Configurar Evento Activo</h2>
-      <div id="activeBadge" class="badge-id">Cargando evento activo...</div>
+      <div>
+        <span id="activeBadge" class="badge-id">Cargando evento activo...</span>
+        <span id="pausedBadge" class="badge-paused" style="display: none;">⏸ PEDIDOS EN PAUSA</span>
+      </div>
       <p style="font-size: 12.5px; color: var(--muted); margin-bottom: 14px;">
         Al cambiar la <strong>Fecha</strong> o la <strong>Hora de inicio</strong> y pulsar Guardar, se crea un nuevo ID de evento y todas las 1,222 canciones vuelven a quedar disponibles desde cero.
       </p>
@@ -130,15 +168,19 @@
         </div>
         <div>
           <label>Hora de inicio (24h)</label>
-          <input type="time" id="horaInicio" value="16:00" />
+          <input type="time" id="horaInicio" value="20:00" />
         </div>
         <div>
           <label>Duración pedidos (minutos)</label>
-          <input type="number" id="duracionMinutos" min="15" max="720" value="300" />
+          <input type="number" id="duracionMinutos" min="1" max="720" value="300" />
         </div>
         <div>
-          <label>Máx. canciones por teléfono</label>
+          <label>Máx. canciones por celular</label>
           <input type="number" id="maxPorTelefono" min="1" max="15" value="3" />
+        </div>
+        <div>
+          <label>Tope total canciones evento (0 = sin tope)</label>
+          <input type="number" id="maxTotalEvento" min="0" max="500" value="60" />
         </div>
         <div>
           <label>Bloqueo global de repetidas</label>
@@ -151,11 +193,12 @@
 
       <div style="margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
         <button id="saveEventBtn" class="btn">🚀 Arrancar / Actualizar Evento</button>
+        <button id="togglePauseBtn" class="btn-pause" style="display: none;">⏸ Pausar pedidos ahora</button>
       </div>
     </div>
 
     <div class="card">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
         <h2 style="margin-bottom: 0;">2. Canciones Pedidas y Bloqueadas en este Evento (<span id="songsCount">0</span>)</h2>
         <button id="clearAllSongsBtn" class="btn-danger">Desbloquear todas</button>
       </div>
@@ -171,12 +214,13 @@
               <th>Canción</th>
               <th>Artista</th>
               <th>Género</th>
-              <th>Teléfono</th>
+              <th>Celular</th>
+              <th>Equipo</th>
               <th>Acción</th>
             </tr>
           </thead>
           <tbody id="pedidasTableBody">
-            <tr><td colspan="6" style="color: var(--muted);">Esperando pedidos...</td></tr>
+            <tr><td colspan="7" style="color: var(--muted);">Esperando pedidos...</td></tr>
           </tbody>
         </table>
       </div>
@@ -185,7 +229,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, set, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, set, update, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyB0QtVwsIjGp9iijKLij7JqDhzzknnrPSw",
@@ -200,6 +244,7 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
+    let currentEventData = null;
     let currentEventId = null;
     let unsubscribePedidas = null;
 
@@ -212,20 +257,39 @@
 
     onValue(ref(db, "evento_activo"), (snapshot) => {
       const data = snapshot.val();
+      currentEventData = data;
+
       if (!data) {
         document.getElementById("activeBadge").textContent = "Sin evento activo — Configura y guarda uno abajo";
+        document.getElementById("pausedBadge").style.display = "none";
+        document.getElementById("togglePauseBtn").style.display = "none";
         const hoy = new Date().toISOString().split("T")[0];
         document.getElementById("fechaInicio").value = hoy;
         return;
       }
 
       currentEventId = data.evento_id;
+      const isPaused = data.pedidos_pausados === true;
+
       document.getElementById("activeBadge").textContent = `ID Activo: ${data.evento_id} — ${data.nombre_evento}`;
+      document.getElementById("pausedBadge").style.display = isPaused ? "inline-block" : "none";
+
+      const pauseBtn = document.getElementById("togglePauseBtn");
+      pauseBtn.style.display = "inline-block";
+      if (isPaused) {
+        pauseBtn.textContent = "▶ Reanudar pedidos ahora";
+        pauseBtn.classList.add("paused");
+      } else {
+        pauseBtn.textContent = "⏸ Pausar pedidos ahora";
+        pauseBtn.classList.remove("paused");
+      }
+
       document.getElementById("nombreEvento").value = data.nombre_evento || "";
       document.getElementById("fechaInicio").value = data.fecha || "";
-      document.getElementById("horaInicio").value = data.hora || "16:00";
+      document.getElementById("horaInicio").value = data.hora || "20:00";
       document.getElementById("duracionMinutos").value = data.duracion_minutos || 300;
       document.getElementById("maxPorTelefono").value = data.max_por_telefono || 3;
+      document.getElementById("maxTotalEvento").value = data.max_total_evento !== undefined ? data.max_total_evento : 60;
       document.getElementById("evitarRepetidas").value = String(data.evitar_repetidas !== false);
 
       escucharCancionesEvento(currentEventId);
@@ -243,7 +307,7 @@
         const tbody = document.getElementById("pedidasTableBody");
 
         if (lista.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="6" style="color: var(--muted);">Ninguna canción pedida aún en este evento.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="7" style="color: var(--muted);">Ninguna canción pedida aún en este evento.</td></tr>`;
           return;
         }
 
@@ -252,6 +316,7 @@
           const hora = item.timestamp
             ? new Date(item.timestamp).toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" })
             : "--:--";
+          const shortDev = item.device_id ? item.device_id.slice(-5).toUpperCase() : "-";
           const tr = document.createElement("tr");
           tr.innerHTML = `
             <td>${hora}</td>
@@ -259,6 +324,7 @@
             <td>${item.artista}</td>
             <td>${item.genero}</td>
             <td>${item.telefono || "-"}</td>
+            <td><span class="dev-tag">${shortDev}</span></td>
             <td><button class="btn-danger">Liberar</button></td>
           `;
           tr.querySelector("button").onclick = async () => {
@@ -276,6 +342,7 @@
       const hora = document.getElementById("horaInicio").value;
       const duracion = parseInt(document.getElementById("duracionMinutos").value, 10) || 300;
       const maxTel = parseInt(document.getElementById("maxPorTelefono").value, 10) || 3;
+      const maxTotal = Math.max(0, parseInt(document.getElementById("maxTotalEvento").value, 10) || 0);
       const evitarRep = document.getElementById("evitarRepetidas").value === "true";
 
       if (!fecha || !hora) {
@@ -284,6 +351,9 @@
       }
 
       const eventoId = `${fecha}_${hora}`;
+      const mantenerPausa = (currentEventData && currentEventData.evento_id === eventoId)
+        ? (currentEventData.pedidos_pausados === true)
+        : false;
 
       await set(ref(db, "evento_activo"), {
         evento_id: eventoId,
@@ -292,11 +362,23 @@
         hora: hora,
         duracion_minutos: duracion,
         max_por_telefono: maxTel,
+        max_total_evento: maxTotal,
         evitar_repetidas: evitarRep,
+        pedidos_pausados: mantenerPausa,
         actualizado_en: Date.now()
       });
 
       showToast(`¡Evento ${eventoId} activado! Catálogo listo para invitados.`);
+    };
+
+    document.getElementById("togglePauseBtn").onclick = async () => {
+      if (!currentEventData) return;
+      const nuevoEstado = !(currentEventData.pedidos_pausados === true);
+      await update(ref(db, "evento_activo"), {
+        pedidos_pausados: nuevoEstado,
+        actualizado_en: Date.now()
+      });
+      showToast(nuevoEstado ? "Pedidos pausados temporalmente" : "Pedidos reanudados en vivo");
     };
 
     document.getElementById("clearAllSongsBtn").onclick = async () => {
