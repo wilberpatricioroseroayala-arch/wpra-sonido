@@ -22,7 +22,7 @@
       background: var(--bg);
       color: var(--text);
       padding: 18px;
-      max-width: 960px;
+      max-width: 1020px;
       margin: 0 auto;
     }
     h1 { font-size: 20px; margin-bottom: 14px; }
@@ -77,11 +77,21 @@
       border-color: var(--red);
       color: #fca5a5;
     }
+    .btn-csv {
+      background: rgba(37, 211, 102, 0.14);
+      border: 1px solid var(--green);
+      color: #86efac;
+      padding: 7px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
     .btn-danger {
       background: rgba(239, 68, 68, 0.16);
       border: 1px solid var(--red);
       color: #fca5a5;
-      padding: 5px 10px;
+      padding: 6px 11px;
       border-radius: 6px;
       cursor: pointer;
       font-size: 12px;
@@ -110,9 +120,91 @@
       margin-left: 8px;
       margin-bottom: 12px;
     }
+    .stats-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .pills-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .stat-pill {
+      background: var(--input);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+    .stat-pill.done {
+      border-color: rgba(37, 211, 102, 0.45);
+      color: #86efac;
+    }
+    .stat-pill.pending {
+      border-color: rgba(234, 179, 8, 0.45);
+      color: var(--gold);
+    }
+    .history-bar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      background: rgba(24, 35, 44, 0.65);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 9px;
+      margin-bottom: 14px;
+    }
+    .history-bar label {
+      margin-bottom: 0;
+      white-space: nowrap;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .history-bar select {
+      max-width: 310px;
+      padding: 7px 10px;
+      font-size: 13px;
+    }
     table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
     th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
     th { color: var(--muted); font-size: 12px; }
+    tr.row-played {
+      background: rgba(37, 211, 102, 0.06);
+    }
+    tr.row-played td.song-cell {
+      color: #86efac;
+      text-decoration: line-through;
+      opacity: 0.85;
+    }
+    .played-check-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      user-select: none;
+    }
+    .played-check-wrap input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+    .played-time {
+      display: block;
+      font-size: 10.5px;
+      color: #86efac;
+      font-weight: 600;
+    }
     .dev-tag {
       font-family: monospace;
       font-size: 11.5px;
@@ -201,28 +293,48 @@
 
     <div class="card">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
-        <h2 style="margin-bottom: 0;">2. Canciones Pedidas y Bloqueadas en este Evento (<span id="songsCount">0</span>)</h2>
-        <button id="clearAllSongsBtn" class="btn-danger">Desbloquear todas</button>
+        <h2 style="margin-bottom: 0;">2. Bitácora en Vivo y Control de Pista</h2>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button id="exportCsvBtn" class="btn-csv">📥 Descargar Bitácora CSV</button>
+          <button id="clearAllSongsBtn" class="btn-danger">Desbloquear todas</button>
+        </div>
       </div>
+
+      <div class="history-bar">
+        <label for="eventHistorySelect">📂 Ver bitácora del evento:</label>
+        <select id="eventHistorySelect">
+          <option value="">Cargando historial...</option>
+        </select>
+      </div>
+
+      <div class="stats-bar">
+        <div class="pills-group">
+          <span class="stat-pill">Total pedidas: <strong id="songsCount">0</strong></span>
+          <span class="stat-pill done">✓ Tocadas: <strong id="playedCount">0</strong></span>
+          <span class="stat-pill pending">⏳ Pendientes: <strong id="pendingCount">0</strong></span>
+        </div>
+      </div>
+
       <p style="font-size: 12px; color: var(--muted); margin-bottom: 12px;">
-        Lista en tiempo real de las canciones ya solicitadas por los invitados. Si deseas volver a habilitar una canción específica, pulsa <strong>Liberar</strong>.
+        Marca la casilla <strong>Tocada</strong> cuando pongas la canción en cabina (sigue bloqueada para los invitados y queda registrada en tu bitácora). Usa <strong>Liberar</strong> solo si deseas habilitarla otra vez.
       </p>
 
       <div style="overflow-x: auto;">
         <table>
           <thead>
             <tr>
+              <th>Tocada</th>
               <th>Hora</th>
               <th>Canción</th>
               <th>Artista</th>
               <th>Género</th>
               <th>Celular</th>
               <th>Equipo</th>
-              <th>Acción</th>
+              <th>Excepción</th>
             </tr>
           </thead>
           <tbody id="pedidasTableBody">
-            <tr><td colspan="7" style="color: var(--muted);">Esperando pedidos...</td></tr>
+            <tr><td colspan="8" style="color: var(--muted);">Esperando pedidos...</td></tr>
           </tbody>
         </table>
       </div>
@@ -247,11 +359,14 @@
     const db = getDatabase(app);
 
     let currentEventData = null;
-    let currentEventId = null;
+    let activeEventId = null;
+    let viewedEventId = null;
+    let currentListForExport = [];
     let unsubscribePedidas = null;
 
     const fechaInput = document.getElementById("fechaInicio");
     const horaInput = document.getElementById("horaInicio");
+    const historySelect = document.getElementById("eventHistorySelect");
 
     function showToast(msg) {
       const t = document.getElementById("toast");
@@ -291,6 +406,44 @@
     setInterval(actualizarLimitesMinimos, 30000);
     actualizarLimitesMinimos();
 
+    // Escuchar todos los eventos históricos registrados en Firebase para el selector de bitácora
+    onValue(ref(db, "eventos"), (snapshot) => {
+      const allEventos = snapshot.val() || {};
+      const ids = Object.keys(allEventos).sort().reverse();
+      if (activeEventId && !ids.includes(activeEventId)) {
+        ids.unshift(activeEventId);
+      }
+
+      const prevSelected = viewedEventId || activeEventId;
+      historySelect.innerHTML = "";
+
+      if (ids.length === 0) {
+        historySelect.innerHTML = `<option value="">Sin eventos registrados aún</option>`;
+        return;
+      }
+
+      ids.forEach((id) => {
+        const opt = document.createElement("option");
+        opt.value = id;
+        const count = allEventos[id]?.pedidas ? Object.keys(allEventos[id].pedidas).length : 0;
+        opt.textContent = id === activeEventId
+          ? `🟢 ${id} (En vivo — ${count} pedidas)`
+          : `📁 ${id} (${count} pedidas)`;
+        historySelect.appendChild(opt);
+      });
+
+      if (prevSelected && ids.includes(prevSelected)) {
+        historySelect.value = prevSelected;
+      }
+    });
+
+    historySelect.addEventListener("change", () => {
+      if (historySelect.value) {
+        viewedEventId = historySelect.value;
+        escucharCancionesEvento(viewedEventId);
+      }
+    });
+
     onValue(ref(db, "evento_activo"), (snapshot) => {
       const data = snapshot.val();
       currentEventData = data;
@@ -306,9 +459,13 @@
         return;
       }
 
-      currentEventId = data.evento_id;
-      const isPaused = data.pedidos_pausados === true;
+      const isNewActive = activeEventId !== data.evento_id;
+      activeEventId = data.evento_id;
+      if (!viewedEventId || isNewActive) {
+        viewedEventId = activeEventId;
+      }
 
+      const isPaused = data.pedidos_pausados === true;
       document.getElementById("activeBadge").textContent = `ID Activo: ${data.evento_id} — ${data.nombre_evento}`;
       document.getElementById("pausedBadge").style.display = isPaused ? "inline-block" : "none";
 
@@ -331,49 +488,148 @@
       document.getElementById("evitarRepetidas").value = String(data.evitar_repetidas !== false);
 
       actualizarLimitesMinimos();
-      escucharCancionesEvento(currentEventId);
+      escucharCancionesEvento(viewedEventId);
     });
 
     function escucharCancionesEvento(eventoId) {
+      if (!eventoId) return;
       if (unsubscribePedidas) unsubscribePedidas();
+
       const pedidasRef = ref(db, `eventos/${eventoId}/pedidas`);
       unsubscribePedidas = onValue(pedidasRef, (snapshot) => {
         const val = snapshot.val() || {};
         const lista = Object.entries(val).map(([key, item]) => ({ key, ...item }));
         lista.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+        currentListForExport = lista;
+
+        const tocadas = lista.filter(i => i.tocada === true).length;
+        const pendientes = lista.length - tocadas;
 
         document.getElementById("songsCount").textContent = lista.length;
+        document.getElementById("playedCount").textContent = tocadas;
+        document.getElementById("pendingCount").textContent = pendientes;
+
         const tbody = document.getElementById("pedidasTableBody");
 
         if (lista.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="7" style="color: var(--muted);">Ninguna canción pedida aún en este evento.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="8" style="color: var(--muted);">Ninguna canción registrada en el evento ${eventoId}.</td></tr>`;
           return;
         }
 
         tbody.innerHTML = "";
         lista.forEach((item) => {
-          const hora = item.timestamp
+          const horaPedido = item.timestamp
             ? new Date(item.timestamp).toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" })
             : "--:--";
+          const horaTocada = item.tocada_en
+            ? new Date(item.tocada_en).toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" })
+            : "";
           const shortDev = item.device_id ? item.device_id.slice(-5).toUpperCase() : "-";
+          const isPlayed = item.tocada === true;
+
           const tr = document.createElement("tr");
+          if (isPlayed) tr.classList.add("row-played");
+
           tr.innerHTML = `
-            <td>${hora}</td>
-            <td><strong>${item.titulo}</strong></td>
+            <td>
+              <label class="played-check-wrap" title="Marcar como ya tocada en cabina">
+                <input type="checkbox" ${isPlayed ? "checked" : ""} />
+                <span>${isPlayed ? "Sí" : "No"}</span>
+              </label>
+              ${isPlayed && horaTocada ? `<span class="played-time">${horaTocada}</span>` : ""}
+            </td>
+            <td>${horaPedido}</td>
+            <td class="song-cell"><strong>${item.titulo}</strong></td>
             <td>${item.artista}</td>
             <td>${item.genero}</td>
             <td>${item.telefono || "-"}</td>
             <td><span class="dev-tag">${shortDev}</span></td>
             <td><button class="btn-danger">Liberar</button></td>
           `;
-          tr.querySelector("button").onclick = async () => {
-            await remove(ref(db, `eventos/${eventoId}/pedidas/${item.key}`));
-            showToast(`Canción "${item.titulo}" desbloqueada`);
+
+          const checkbox = tr.querySelector('input[type="checkbox"]');
+          checkbox.onchange = async () => {
+            const marcado = checkbox.checked;
+            await update(ref(db, `eventos/${eventoId}/pedidas/${item.key}`), {
+              tocada: marcado,
+              tocada_en: marcado ? Date.now() : null
+            });
+            showToast(marcado ? `✓ "${item.titulo}" marcada como tocada` : `"${item.titulo}" volvió a pendientes`);
           };
+
+          tr.querySelector("button").onclick = async () => {
+            if (!confirm(`¿Liberar "${item.titulo}" para que los invitados puedan volver a pedirla?`)) return;
+            await remove(ref(db, `eventos/${eventoId}/pedidas/${item.key}`));
+            showToast(`Canción "${item.titulo}" liberada al catálogo`);
+          };
+
           tbody.appendChild(tr);
         });
       });
     }
+
+    function cleanCsvField(val) {
+      const str = String(val ?? "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/"/g, '""');
+      return `"${str}"`;
+    }
+
+    document.getElementById("exportCsvBtn").onclick = () => {
+      if (!viewedEventId || currentListForExport.length === 0) {
+        showToast("No hay canciones registradas en este evento para exportar.");
+        return;
+      }
+
+      const headers = [
+        "Evento_ID",
+        "Hora_Pedido",
+        "Titulo",
+        "Artista",
+        "Genero",
+        "Celular",
+        "Equipo_ID",
+        "Estado",
+        "Hora_Tocada"
+      ];
+
+      const rows = currentListForExport.map((item) => {
+        const hPedido = item.timestamp
+          ? new Date(item.timestamp).toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+          : "";
+        const hTocada = item.tocada_en
+          ? new Date(item.tocada_en).toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+          : "";
+        const estado = item.tocada === true ? "Tocada" : "Pendiente";
+
+        return [
+          cleanCsvField(viewedEventId),
+          cleanCsvField(hPedido),
+          cleanCsvField(item.titulo),
+          cleanCsvField(item.artista),
+          cleanCsvField(item.genero),
+          cleanCsvField(item.telefono || ""),
+          cleanCsvField(item.device_id ? item.device_id.slice(-5).toUpperCase() : ""),
+          cleanCsvField(estado),
+          cleanCsvField(hTocada)
+        ].join(",");
+      });
+
+      const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\r\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `bitacora_${viewedEventId}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast(`Bitácora bitacora_${viewedEventId}.csv descargada`);
+    };
 
     document.getElementById("saveEventBtn").onclick = async () => {
       const nombre = document.getElementById("nombreEvento").value.trim() || "Evento W&R";
@@ -424,6 +680,7 @@
         actualizado_en: Date.now()
       });
 
+      viewedEventId = eventoId;
       showToast(`¡Evento ${eventoId} activado! Catálogo listo para invitados.`);
     };
 
@@ -438,9 +695,10 @@
     };
 
     document.getElementById("clearAllSongsBtn").onclick = async () => {
-      if (!currentEventId) return;
-      if (!confirm("¿Seguro que deseas desbloquear todas las canciones pedidas de este evento?")) return;
-      await remove(ref(db, `eventos/${currentEventId}/pedidas`));
+      const targetId = viewedEventId || activeEventId;
+      if (!targetId) return;
+      if (!confirm(`¿Seguro que deseas desbloquear y borrar todas las canciones del evento ${targetId}?`)) return;
+      await remove(ref(db, `eventos/${targetId}/pedidas`));
       showToast("Todas las canciones fueron desbloqueadas");
     };
   </script>
