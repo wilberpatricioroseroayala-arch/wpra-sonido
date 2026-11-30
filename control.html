@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Control de Cabina — Eventos y Sonido W&R.</title>
+  <title>Control de Cabina — Eventos y Sonido W&R</title>
   <style>
     :root {
       --bg: #0b1116;
@@ -106,17 +106,7 @@
 <body>
   <div id="toast" class="toast"></div>
 
-  <!-- Pantalla de PIN -->
-  <div id="loginCard" class="card" style="max-width: 380px; margin: 70px auto;">
-    <h1>Cabina DJ <span>W&amp;R</span></h1>
-    <p style="color: var(--muted); font-size: 13px; margin-bottom: 14px;">Ingresa tu PIN para gestionar los eventos en vivo</p>
-    <label>PIN de acceso</label>
-    <input type="password" id="pinInput" placeholder="••••" style="margin-bottom: 12px;" />
-    <button id="loginBtn" class="btn" style="width: 100%;">Entrar a Cabina</button>
-  </div>
-
-  <!-- Panel principal -->
-  <div id="panelArea" style="display: none;">
+  <div id="panelArea">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
       <h1>Control de Eventos <span>W&amp;R</span></h1>
       <span style="font-size: 12px; color: #86efac;"><span class="status-dot"></span>Conectado en tiempo real</span>
@@ -140,7 +130,7 @@
         </div>
         <div>
           <label>Hora de inicio (24h)</label>
-          <input type="time" id="horaInicio" value="20:00" />
+          <input type="time" id="horaInicio" value="16:00" />
         </div>
         <div>
           <label>Duración pedidos (minutos)</label>
@@ -169,4 +159,152 @@
         <h2 style="margin-bottom: 0;">2. Canciones Pedidas y Bloqueadas en este Evento (<span id="songsCount">0</span>)</h2>
         <button id="clearAllSongsBtn" class="btn-danger">Desbloquear todas</button>
       </div>
-      <p style="font-size: 1
+      <p style="font-size: 12px; color: var(--muted); margin-bottom: 12px;">
+        Lista en tiempo real de las canciones ya solicitadas por los invitados. Si deseas volver a habilitar una canción específica, pulsa <strong>Liberar</strong>.
+      </p>
+
+      <div style="overflow-x: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Hora</th>
+              <th>Canción</th>
+              <th>Artista</th>
+              <th>Género</th>
+              <th>Teléfono</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody id="pedidasTableBody">
+            <tr><td colspan="6" style="color: var(--muted);">Esperando pedidos...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, onValue, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB0QtVwsIjGp9iijKLij7JqDhzzknnrPSw",
+      authDomain: "wpra-sonido.firebaseapp.com",
+      databaseURL: "https://wpra-sonido-default-rtdb.firebaseio.com",
+      projectId: "wpra-sonido",
+      storageBucket: "wpra-sonido.firebasestorage.app",
+      messagingSenderId: "616721713358",
+      appId: "1:616721713358:web:494f0b186c4f5ba7d6289f"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    let currentEventId = null;
+    let unsubscribePedidas = null;
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 3200);
+    }
+
+    onValue(ref(db, "evento_activo"), (snapshot) => {
+      const data = snapshot.val();
+      if (!data) {
+        document.getElementById("activeBadge").textContent = "Sin evento activo — Configura y guarda uno abajo";
+        const hoy = new Date().toISOString().split("T")[0];
+        document.getElementById("fechaInicio").value = hoy;
+        return;
+      }
+
+      currentEventId = data.evento_id;
+      document.getElementById("activeBadge").textContent = `ID Activo: ${data.evento_id} — ${data.nombre_evento}`;
+      document.getElementById("nombreEvento").value = data.nombre_evento || "";
+      document.getElementById("fechaInicio").value = data.fecha || "";
+      document.getElementById("horaInicio").value = data.hora || "16:00";
+      document.getElementById("duracionMinutos").value = data.duracion_minutos || 300;
+      document.getElementById("maxPorTelefono").value = data.max_por_telefono || 3;
+      document.getElementById("evitarRepetidas").value = String(data.evitar_repetidas !== false);
+
+      escucharCancionesEvento(currentEventId);
+    });
+
+    function escucharCancionesEvento(eventoId) {
+      if (unsubscribePedidas) unsubscribePedidas();
+      const pedidasRef = ref(db, `eventos/${eventoId}/pedidas`);
+      unsubscribePedidas = onValue(pedidasRef, (snapshot) => {
+        const val = snapshot.val() || {};
+        const lista = Object.entries(val).map(([key, item]) => ({ key, ...item }));
+        lista.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+
+        document.getElementById("songsCount").textContent = lista.length;
+        const tbody = document.getElementById("pedidasTableBody");
+
+        if (lista.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" style="color: var(--muted);">Ninguna canción pedida aún en este evento.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = "";
+        lista.forEach((item) => {
+          const hora = item.timestamp
+            ? new Date(item.timestamp).toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" })
+            : "--:--";
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${hora}</td>
+            <td><strong>${item.titulo}</strong></td>
+            <td>${item.artista}</td>
+            <td>${item.genero}</td>
+            <td>${item.telefono || "-"}</td>
+            <td><button class="btn-danger">Liberar</button></td>
+          `;
+          tr.querySelector("button").onclick = async () => {
+            await remove(ref(db, `eventos/${eventoId}/pedidas/${item.key}`));
+            showToast(`Canción "${item.titulo}" desbloqueada`);
+          };
+          tbody.appendChild(tr);
+        });
+      });
+    }
+
+    document.getElementById("saveEventBtn").onclick = async () => {
+      const nombre = document.getElementById("nombreEvento").value.trim() || "Evento W&R";
+      const fecha = document.getElementById("fechaInicio").value;
+      const hora = document.getElementById("horaInicio").value;
+      const duracion = parseInt(document.getElementById("duracionMinutos").value, 10) || 300;
+      const maxTel = parseInt(document.getElementById("maxPorTelefono").value, 10) || 3;
+      const evitarRep = document.getElementById("evitarRepetidas").value === "true";
+
+      if (!fecha || !hora) {
+        showToast("Selecciona fecha y hora de inicio");
+        return;
+      }
+
+      const eventoId = `${fecha}_${hora}`;
+
+      await set(ref(db, "evento_activo"), {
+        evento_id: eventoId,
+        nombre_evento: nombre,
+        fecha: fecha,
+        hora: hora,
+        duracion_minutos: duracion,
+        max_por_telefono: maxTel,
+        evitar_repetidas: evitarRep,
+        actualizado_en: Date.now()
+      });
+
+      showToast(`¡Evento ${eventoId} activado! Catálogo listo para invitados.`);
+    };
+
+    document.getElementById("clearAllSongsBtn").onclick = async () => {
+      if (!currentEventId) return;
+      if (!confirm("¿Seguro que deseas desbloquear todas las canciones pedidas de este evento?")) return;
+      await remove(ref(db, `eventos/${currentEventId}/pedidas`));
+      showToast("Todas las canciones fueron desbloqueadas");
+    };
+  </script>
+</body>
+</html>
