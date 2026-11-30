@@ -134,6 +134,8 @@
       background: #1e293b; border: 1px solid var(--gold); color: #fef08a;
       padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 700;
       z-index: 60; transition: transform 0.25s ease;
+      text-align: center;
+      max-width: 92vw;
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
   </style>
@@ -248,23 +250,59 @@
     let currentEventId = null;
     let unsubscribePedidas = null;
 
+    const fechaInput = document.getElementById("fechaInicio");
+    const horaInput = document.getElementById("horaInicio");
+
     function showToast(msg) {
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 3200);
+      setTimeout(() => t.classList.remove("show"), 3600);
     }
+
+    function getLocalDateStr(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function getLocalTimeStr(d = new Date()) {
+      const h = String(d.getHours()).padStart(2, "0");
+      const min = String(d.getMinutes()).padStart(2, "0");
+      return `${h}:${min}`;
+    }
+
+    function actualizarLimitesMinimos() {
+      const ahora = new Date();
+      const hoyStr = getLocalDateStr(ahora);
+      const horaActualStr = getLocalTimeStr(ahora);
+
+      fechaInput.min = hoyStr;
+
+      if (fechaInput.value === hoyStr) {
+        horaInput.min = horaActualStr;
+      } else {
+        horaInput.removeAttribute("min");
+      }
+    }
+
+    fechaInput.addEventListener("change", actualizarLimitesMinimos);
+    setInterval(actualizarLimitesMinimos, 30000);
+    actualizarLimitesMinimos();
 
     onValue(ref(db, "evento_activo"), (snapshot) => {
       const data = snapshot.val();
       currentEventData = data;
 
       if (!data) {
+        const ahora = new Date();
         document.getElementById("activeBadge").textContent = "Sin evento activo — Configura y guarda uno abajo";
         document.getElementById("pausedBadge").style.display = "none";
         document.getElementById("togglePauseBtn").style.display = "none";
-        const hoy = new Date().toISOString().split("T")[0];
-        document.getElementById("fechaInicio").value = hoy;
+        fechaInput.value = getLocalDateStr(ahora);
+        horaInput.value = getLocalTimeStr(ahora);
+        actualizarLimitesMinimos();
         return;
       }
 
@@ -285,13 +323,14 @@
       }
 
       document.getElementById("nombreEvento").value = data.nombre_evento || "";
-      document.getElementById("fechaInicio").value = data.fecha || "";
-      document.getElementById("horaInicio").value = data.hora || "20:00";
+      fechaInput.value = data.fecha || "";
+      horaInput.value = data.hora || "20:00";
       document.getElementById("duracionMinutos").value = data.duracion_minutos || 300;
       document.getElementById("maxPorTelefono").value = data.max_por_telefono || 3;
       document.getElementById("maxTotalEvento").value = data.max_total_evento !== undefined ? data.max_total_evento : 60;
       document.getElementById("evitarRepetidas").value = String(data.evitar_repetidas !== false);
 
+      actualizarLimitesMinimos();
       escucharCancionesEvento(currentEventId);
     });
 
@@ -338,8 +377,8 @@
 
     document.getElementById("saveEventBtn").onclick = async () => {
       const nombre = document.getElementById("nombreEvento").value.trim() || "Evento W&R";
-      const fecha = document.getElementById("fechaInicio").value;
-      const hora = document.getElementById("horaInicio").value;
+      const fecha = fechaInput.value;
+      const hora = horaInput.value;
       const duracion = parseInt(document.getElementById("duracionMinutos").value, 10) || 300;
       const maxTel = parseInt(document.getElementById("maxPorTelefono").value, 10) || 3;
       const maxTotal = Math.max(0, parseInt(document.getElementById("maxTotalEvento").value, 10) || 0);
@@ -350,8 +389,25 @@
         return;
       }
 
+      const ahora = new Date();
+      const hoyStr = getLocalDateStr(ahora);
+      const horaActualStr = getLocalTimeStr(ahora);
+
+      if (fecha < hoyStr) {
+        showToast("La fecha de inicio no puede ser anterior a hoy.");
+        fechaInput.focus();
+        return;
+      }
+
+      const esMismoEventoEnCurso = currentEventData && currentEventData.evento_id === `${fecha}_${hora}`;
+      if (!esMismoEventoEnCurso && fecha === hoyStr && hora < horaActualStr) {
+        showToast(`La hora de inicio no puede ser anterior a la actual (${horaActualStr}).`);
+        horaInput.focus();
+        return;
+      }
+
       const eventoId = `${fecha}_${hora}`;
-      const mantenerPausa = (currentEventData && currentEventData.evento_id === eventoId)
+      const mantenerPausa = esMismoEventoEnCurso
         ? (currentEventData.pedidos_pausados === true)
         : false;
 
