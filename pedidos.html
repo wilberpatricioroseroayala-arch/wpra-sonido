@@ -542,7 +542,6 @@
     const sendWaBtn = document.getElementById("sendWaBtn");
     const toastEl = document.getElementById("toast");
 
-    // Huella persistente del dispositivo físico
     function getDeviceId() {
       let id = localStorage.getItem("wr_device_id");
       if (!id) {
@@ -580,9 +579,8 @@
     }
 
     function isValidEcuadorCell(digits) {
-      // Celular en Ecuador: 10 dígitos empezando con 09 y sin secuencias repetidas obvias
       if (!/^09\d{8}$/.test(digits)) return false;
-      if (/^09(\d)\1{7}$/.test(digits)) return false; // ej. 0999999999 o 0911111111
+      if (/^09(\d)\1{7}$/.test(digits)) return false;
       if (digits === "0912345678" || digits === "0987654321") return false;
       return true;
     }
@@ -980,10 +978,15 @@
           }
         }
 
-        // 4. Registrar en Firebase con huella de dispositivo y teléfono
+        // 4. Guardar copia local antes de escribir en Firebase
+        const cancionesParaEnviar = [...selectedSongs];
+        const mesa = mesaInput.value.trim();
+        const motivo = motivoSelect.value;
+
+        // 5. Registrar en Firebase con huella de dispositivo y teléfono
         const updates = {};
         const ahora = Date.now();
-        selectedSongs.forEach((s) => {
+        cancionesParaEnviar.forEach((s) => {
           const k = getFirebaseSongKey(s);
           updates[`eventos/${eventoId}/pedidas/${k}`] = {
             titulo: s.titulo,
@@ -998,9 +1001,6 @@
 
         localStorage.setItem("wr_guest_phone", phoneDigits);
 
-        const mesa = mesaInput.value.trim();
-        const motivo = motivoSelect.value;
-
         let msg = `🎧 *PEDIDO EN VIVO — ${eventoActivo.nombre_evento}*\n`;
         msg += `🆔 *Evento:* ${eventoId}\n`;
         msg += `📱 *Celular:* ${phoneDigits}\n`;
@@ -1008,7 +1008,7 @@
         if (motivo) msg += `✨ *Motivo:* ${motivo}\n`;
         msg += `\n🎵 *Canciones solicitadas:*\n`;
 
-        selectedSongs.forEach((s, idx) => {
+        cancionesParaEnviar.forEach((s, idx) => {
           msg += `${idx + 1}. *${s.titulo}* — ${s.artista} _(${s.genero})_\n`;
         });
 
